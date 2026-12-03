@@ -11,7 +11,7 @@
 ## 环境要求
 
 - Python >= 3.10（依赖 `mcp>=1.2,<2`，mcp 1.x 要求 3.10+）
-- 可访问的 DolphinScheduler API，例如 `http://10.3.2.16:12345/dolphinscheduler`
+- 可访问的 DolphinScheduler API，例如 `http://localhost:12345/dolphinscheduler`
 - 一枚 DolphinScheduler 令牌
 
 ## 安装
@@ -49,7 +49,7 @@ pip install -e .
       "command": "/path/to/.venv/bin/python",
       "args": ["-m", "dolphinscheduler_mcp"],
       "env": {
-        "DOLPHINSCHEDULER_API_URL": "http://10.3.2.16:12345/dolphinscheduler",
+        "DOLPHINSCHEDULER_API_URL": "http://localhost:12345/dolphinscheduler",
         "DOLPHINSCHEDULER_API_KEY": "你的令牌"
       }
     }
@@ -65,7 +65,7 @@ pip install -e .
     "dolphinscheduler": {
       "command": "ds-mcp",
       "env": {
-        "DOLPHINSCHEDULER_API_URL": "http://10.3.2.16:12345/dolphinscheduler",
+        "DOLPHINSCHEDULER_API_URL": "http://localhost:12345/dolphinscheduler",
         "DOLPHINSCHEDULER_API_KEY": "你的令牌"
       }
     }
