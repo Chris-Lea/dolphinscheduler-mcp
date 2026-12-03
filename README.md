@@ -3,7 +3,7 @@
 把 Apache DolphinScheduler 的 REST API 封装成 [Model Context Protocol](https://modelcontextprotocol.io) 工具，让 AI Agent 可以直接查询和操作 DolphinScheduler。
 
 - 传输方式：**stdio**（由 MCP 客户端拉起子进程，无需常驻端口）
-- 工具数量：**107 个**，覆盖项目、工作流定义、工作流实例、定时调度、数据源、Worker 分组、审计日志、令牌等
+- 工具数量：**169 个**，覆盖项目、工作流定义/任务定义、工作流实例、任务日志、监控与统计、告警、环境、集群、任务组、定时调度、数据源、Worker 分组、审计日志、令牌等
 - 实测环境：DolphinScheduler 2.0 风格 REST API（`/dolphinscheduler` 上下文路径）
 
 > 上游 README 中「`pip install dolphinscheduler-mcp`」和「HTTP 8089 端口」的说法与实际代码不符：该包未发布到 PyPI，且 `FastMCP.run()` 默认就是 stdio。本仓库按实际实现整理。
@@ -80,7 +80,15 @@ pip install -e .
 | 领域 | 数量 | 主要工具 |
 |---|---|---|
 | 工作流定义 | 12 | `list_process_definitions`、`get_process_definition`、`get_process_definition_tasks`、`get_process_definition_versions`、`create/update/delete/batch_delete_process_definitions`、`release_process_definition`、`switch_process_definition_version`、`verify_process_definition_name`、`generate_task_codes` |
-| 工作流实例 | 7 | `list_process_instances`、`get_process_instance`、`get_process_instance_tasks`、`get_process_instance_gantt`、`list_task_instances`、`execute_process_instance`、`run_process_definition` |
+| 工作流实例 | 12 | `list_process_instances`、`get_process_instance`、`get_process_instance_tasks`、`get_process_instance_gantt`、`list_task_instances`、`execute_process_instance`、`run_process_definition`、`batch_delete_process_instances`、`batch_start_process_instances`、`get_process_instance_variables`、`get_process_definition_variables`、`get_process_definition_tree` |
+| 任务日志 | 2 | `query_task_log`（分页读行）、`download_task_log`（整份下载，可落盘） |
+| 实例运维 | 3 | `start_task_instance`、`stop_task_instance`、`force_success_task_instance` |
+| 监控与统计 | 6 | `get_monitor_servers`（masters/workers）、`get_database_state`、`get_process_state_count`、`get_task_state_count`、`get_command_state_count`、`get_project_define_user_count` |
+| 任务定义 | 10 | `list_task_definitions`、`get/create/update/delete_task_definition`、`release_task_definition`、`save_single_task_definition`、`list_task_definition_versions`、`switch/delete_task_definition_version` |
+| 告警 | 12 | `list/get/create/update/delete_alert_group`、`verify_alert_group_name`、`list/get/create/update/delete_alert_plugin_instance`、`test_send_alert_plugin_instance` |
+| 环境 | 7 | `list_environments`、`list_environments_paging`、`get/create/update/delete_environment`、`verify_environment_name` |
+| 集群 | 7 | `list_clusters`、`list_clusters_paging`、`get/create/update/delete_cluster`、`verify_cluster_name` |
+| 任务组（资源队列） | 10 | `create/update_task_group`、`start/close_task_group`、`force_start_task_group`、`modify_task_group_priority`、`list_task_groups_paging`、`list_task_groups_by_status`、`list_task_groups_by_project`、`list_task_group_queue` |
 | 定时调度 | 7 | `list_schedules`、`create_schedule`、`update_schedule`、`delete_schedule`、`online_schedule`、`offline_schedule`、`preview_schedule_times` |
 | 数据源 | 15 | `create/get/update/delete_datasources`、`list_datasources_tables`、`list_datasources_tablecolumns`、`create_datasources_connect` 等 |
 | 项目 | 13 | `get_projects`、`list_projects_list`、`create_projects`、`update_projects`、`delete_projects` 等 |
@@ -102,6 +110,9 @@ pip install -e .
 - 工作流实例、任务实例、定时调度为**复数**：`/process-instances`、`/task-instances`、`/schedules`
 - `list_schedules` 必须传 `process_definition_code`，否则 DS 返回 `10080 query schedule list paging error`
 - `create_schedule` / `update_schedule` 以 **query 参数** 传递 `schedule` JSON 字符串（DS 2.0 风格）
+- 统计接口 `startDate` / `endDate` 必须传 `yyyy-MM-dd HH:mm:ss` 格式，只传日期会返回 `10001 request parameter startDate,endDate is not valid`
+
+实测 DS 3.1.9 上以下接口不可用，故未封装：`GET /projects/{p}/process-instances/top-n`（稳定报 `10116 query process instance by id error`）、`/projects/analysis/listErrorCommand` 与 `listCommand`（返回 UI 页面 HTML 而非 JSON）。
 
 升级到 DS 3.x 时，工作流定义需改为复数路径 `/process-definitions`，其余按目标版本接口文档调整。
 

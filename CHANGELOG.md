@@ -5,6 +5,24 @@ All notable changes to the DolphinScheduler MCP Server will be documented in thi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-03
+
+### Added
+- 任务日志工具 2 个：`query_task_log`（按行分页读取）、`download_task_log`（整份下载，可落盘，超 20 万字符截断）
+- 实例变量工具 2 个：`get_process_instance_variables`、`get_process_definition_variables`
+- 实例运维工具 3 个：`start_task_instance`、`stop_task_instance`、`force_success_task_instance`
+- 批量与结构工具 3 个：`batch_delete_process_instances`、`batch_start_process_instances`、`get_process_definition_tree`
+- 监控工具 2 个：`get_monitor_servers`（masters/workers）、`get_database_state`
+- 统计工具 4 个：`get_process_state_count`、`get_task_state_count`、`get_command_state_count`、`get_project_define_user_count`
+- 任务定义工具 10 个：查询列表/详情、创建、更新、删除、上下线、工作流内保存单任务、版本列表/切换/删除
+- 告警工具 12 个：告警组与告警插件实例的增删改查、名称校验、试发
+- 环境工具 7 个、集群工具 7 个、任务组（资源队列）工具 10 个
+- 工具总数由 107 增至 169
+
+### Notes
+- 实测 DS 3.1.9 上 `process-instances/top-n` 与 `analysis/listErrorCommand`、`listCommand` 不可用（报错或返回 HTML），未封装
+- 统计接口时间参数必须为 `yyyy-MM-dd HH:mm:ss`
+
 ## [0.2.0] - 2026-12-03
 
 ### Added

@@ -23,6 +23,16 @@ from .process_task_relation_tools import register_process_task_relation_tools
 from .process_definition_tools import register_process_definition_tools
 from .process_instance_tools import register_process_instance_tools
 from .schedule_tools import register_schedule_tools
+from .log_tools import register_log_tools
+from .instance_variable_tools import register_instance_variable_tools
+from .instance_action_tools import register_instance_action_tools
+from .monitor_tools import register_monitor_tools
+from .analysis_tools import register_analysis_tools
+from .task_definition_tools import register_task_definition_tools
+from .alert_tools import register_alert_tools
+from .environment_tools import register_environment_tools
+from .cluster_tools import register_cluster_tools
+from .task_group_tools import register_task_group_tools
 
 # The all_tools list is no longer used since we now rely on registration functions
 all_tools = []
@@ -86,6 +96,20 @@ def register_all_tools(mcp: FastMCP) -> None:
     register_process_definition_tools(mcp)
     register_process_instance_tools(mcp)
     register_schedule_tools(mcp)
+
+    # Register Log / Variable / Action / Monitor / Analysis Tools
+    register_log_tools(mcp)
+    register_instance_variable_tools(mcp)
+    register_instance_action_tools(mcp)
+    register_monitor_tools(mcp)
+    register_analysis_tools(mcp)
+
+    # Register Task Definition / Alert / Environment / Cluster / Task Group Tools
+    register_task_definition_tools(mcp)
+    register_alert_tools(mcp)
+    register_environment_tools(mcp)
+    register_cluster_tools(mcp)
+    register_task_group_tools(mcp)
 
 
 __all__ = ["all_tools", "register_all_tools"]
