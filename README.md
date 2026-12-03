@@ -1,0 +1,119 @@
+# DolphinScheduler MCP Server
+
+把 Apache DolphinScheduler 的 REST API 封装成 [Model Context Protocol](https://modelcontextprotocol.io) 工具，让 AI Agent 可以直接查询和操作 DolphinScheduler。
+
+- 传输方式：**stdio**（由 MCP 客户端拉起子进程，无需常驻端口）
+- 工具数量：**107 个**，覆盖项目、工作流定义、工作流实例、定时调度、数据源、Worker 分组、审计日志、令牌等
+- 实测环境：DolphinScheduler 2.0 风格 REST API（`/dolphinscheduler` 上下文路径）
+
+> 上游 README 中「`pip install dolphinscheduler-mcp`」和「HTTP 8089 端口」的说法与实际代码不符：该包未发布到 PyPI，且 `FastMCP.run()` 默认就是 stdio。本仓库按实际实现整理。
+
+## 环境要求
+
+- Python >= 3.10（依赖 `mcp>=1.2,<2`，mcp 1.x 要求 3.10+）
+- 可访问的 DolphinScheduler API，例如 `http://10.3.2.16:12345/dolphinscheduler`
+- 一枚 DolphinScheduler 令牌
+
+## 安装
+
+```bash
+git clone <本仓库地址> dolphinscheduler-mcp
+cd dolphinscheduler-mcp
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .
+```
+
+安装后可用入口命令：`ds-mcp`。
+
+## 配置
+
+通过环境变量配置，也可以在 MCP 客户端的配置里用 `env` 传入：
+
+| 变量 | 说明 | 默认值 |
+|---|---|---|
+| `DOLPHINSCHEDULER_API_URL` | DS API 地址（含 `/dolphinscheduler`） | `http://localhost:12345/dolphinscheduler` |
+| `DOLPHINSCHEDULER_API_KEY` | DS 访问令牌，请求时作为 `Token` 头 | 空 |
+| `DOLPHINSCHEDULER_MCP_LOG_LEVEL` | 日志级别 | `INFO` |
+
+令牌获取：登录 DS Web UI → 右上角用户名 → **安全中心 → 令牌管理** → 创建令牌（需管理员或有权限的账号），复制后填入配置。
+
+## 接入 MCP 客户端
+
+以 Trae / Claude Desktop 的 `mcp.json` 为例：
+
+```json
+{
+  "mcpServers": {
+    "dolphinscheduler": {
+      "command": "/path/to/.venv/bin/python",
+      "args": ["-m", "dolphinscheduler_mcp"],
+      "env": {
+        "DOLPHINSCHEDULER_API_URL": "http://10.3.2.16:12345/dolphinscheduler",
+        "DOLPHINSCHEDULER_API_KEY": "你的令牌"
+      }
+    }
+  }
+}
+```
+
+也可以直接用入口命令：
+
+```json
+{
+  "mcpServers": {
+    "dolphinscheduler": {
+      "command": "ds-mcp",
+      "env": {
+        "DOLPHINSCHEDULER_API_URL": "http://10.3.2.16:12345/dolphinscheduler",
+        "DOLPHINSCHEDULER_API_KEY": "你的令牌"
+      }
+    }
+  }
+}
+```
+
+配置完成后重启客户端，MCP 列表出现 `dolphinscheduler` 即接入成功。
+
+## 工具清单
+
+| 领域 | 数量 | 主要工具 |
+|---|---|---|
+| 工作流定义 | 12 | `list_process_definitions`、`get_process_definition`、`get_process_definition_tasks`、`get_process_definition_versions`、`create/update/delete/batch_delete_process_definitions`、`release_process_definition`、`switch_process_definition_version`、`verify_process_definition_name`、`generate_task_codes` |
+| 工作流实例 | 7 | `list_process_instances`、`get_process_instance`、`get_process_instance_tasks`、`get_process_instance_gantt`、`list_task_instances`、`execute_process_instance`、`run_process_definition` |
+| 定时调度 | 7 | `list_schedules`、`create_schedule`、`update_schedule`、`delete_schedule`、`online_schedule`、`offline_schedule`、`preview_schedule_times` |
+| 数据源 | 15 | `create/get/update/delete_datasources`、`list_datasources_tables`、`list_datasources_tablecolumns`、`create_datasources_connect` 等 |
+| 项目 | 13 | `get_projects`、`list_projects_list`、`create_projects`、`update_projects`、`delete_projects` 等 |
+| 任务关系/血缘 | 12 | `create_process_task_relation`、`query_upstream_relation`、`query_downstream_relation`、`list_projects_lineages` 等 |
+| Worker 分组 | 7 | `create/get/delete_worker_groups`、`get_worker_groups_worker_address_list` 等 |
+| 命名空间 | 7 | `create_k8s_namespace`、`get_k8s_namespace` 等 |
+| 项目参数 | 6 | `create/get/update/delete_projects_project_parameter` 等 |
+| 访问令牌 | 6 | `create/get/update/delete_access_tokens`、`create_access_tokens_generate` 等 |
+| 审计日志 | 3 | `get_projects_audit_audit_log_list` 等 |
+| 项目偏好 | 3 | `get/update_projects_project_preference` 等 |
+| Azure Data Factory | 3 | `list_cloud_azure_datafactory_*` |
+| 其他 | 6 | UI 插件、动态任务类型、环境检查等 |
+
+## 版本兼容说明
+
+不同 DolphinScheduler 版本的接口路径不一致，本仓库按 DS 2.0 风格实现：
+
+- 工作流定义为**单数**：`/projects/{projectCode}/process-definition`
+- 工作流实例、任务实例、定时调度为**复数**：`/process-instances`、`/task-instances`、`/schedules`
+- `list_schedules` 必须传 `process_definition_code`，否则 DS 返回 `10080 query schedule list paging error`
+- `create_schedule` / `update_schedule` 以 **query 参数** 传递 `schedule` JSON 字符串（DS 2.0 风格）
+
+升级到 DS 3.x 时，工作流定义需改为复数路径 `/process-definitions`，其余按目标版本接口文档调整。
+
+## 开发
+
+新增工具：在 `src/dolphinscheduler_mcp/tools_generated/` 下新建 `*_tools.py`，实现 `register_xxx_tools(mcp)`，并在同目录 `__init__.py` 中导入与调用。参考 `process_definition_tools.py` 的写法（使用 `@mcp.tool` 装饰器，异步函数 + 类型注解生成参数 schema）。
+
+```bash
+pip install -e ".[dev]"
+pytest
+```
+
+## License
+
+Apache License 2.0，见 [LICENSE](LICENSE)。
