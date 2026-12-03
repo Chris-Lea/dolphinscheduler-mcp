@@ -125,6 +125,32 @@ pip install -e ".[dev]"
 pytest
 ```
 
+## 自动化巡检（可选）
+
+`scripts/triage_github.py` 每日拉取新增/更新的 Issue 与 PR，按 `bug / pr / feature / docs / question` 分诊，生成 `.agent/reports/YYYY-MM-DD.md`（已在 `.gitignore` 中忽略）。脚本只读：不评论、不打标签、不改代码；状态记录在 `.agent/state.json`，同一条目更新后会重新进入报告。
+
+cron 示例（每天 08:00，凭据单独存放并 `chmod 600`）：
+
+```bash
+0 8 * * * set -a; . ~/.config/ds-mcp-triage.env; set +a; cd /path/to/dolphinscheduler-mcp && python3 scripts/triage_github.py >> .agent/triage.log 2>&1
+```
+
+`~/.config/ds-mcp-triage.env` 内容：
+
+```
+GITHUB_TOKEN=你的_PAT
+GITHUB_REPO=Chris-Lea/dolphinscheduler-mcp
+```
+
+处理约定（Agent 或人工执行）：
+
+1. 逐条判断：可复现 → 从 `main` 拉 `agent/issue-<n>` 分支修复并开 PR；需澄清 → 在 issue 下回复；不处理 → 说明原因并标记 `wontfix`
+2. **不直接推 `main`**，所有代码改动必须走 PR 并通过 CI
+3. 回复注明「由 AI 辅助生成，已人工确认」，并附 PR 链接
+4. 单日配额：5 个 PR / 20 条评论，超出转人工
+5. 危险改动（`.github/workflows`、依赖版本、删除文件、权限）只评论不改码
+6. 不 checkout 或执行外部 PR 的代码，只在主分支上改
+
 ## License
 
 Apache License 2.0，见 [LICENSE](LICENSE)。

@@ -37,6 +37,9 @@ venv.bak/
 *.swo
 .trae/
 
+# 本地巡检状态与报告
+.agent/
+
 # OS
 .DS_Store
 Thumbs.db
