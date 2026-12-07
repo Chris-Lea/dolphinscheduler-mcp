@@ -6,7 +6,6 @@
 - 工具数量：**169 个**，覆盖项目、工作流定义/任务定义、工作流实例、任务日志、监控与统计、告警、环境、集群、任务组、定时调度、数据源、Worker 分组、审计日志、令牌等
 - 实测环境：DolphinScheduler 2.0 风格 REST API（`/dolphinscheduler` 上下文路径）
 
-> 上游 README 中「`pip install dolphinscheduler-mcp`」和「HTTP 8089 端口」的说法与实际代码不符：该包未发布到 PyPI，且 `FastMCP.run()` 默认就是 stdio。本仓库按实际实现整理。
 
 ## 环境要求
 
