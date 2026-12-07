@@ -24,18 +24,25 @@ done
 [ -n "$PY" ] || { echo "错误：未找到 Python >= 3.10"; exit 1; }
 "$PY" -c 'import sys; print("     使用", sys.executable, sys.version.split()[0])'
 
-echo "[2/5] 下载源码到 $WORK"
+echo "[2/5] 准备源码"
 mkdir -p "$WORK" "$(dirname "$VENV")"
 cd "$WORK"
-rm -rf dolphinscheduler-mcp-main ds-mcp.tar.gz
-curl -fL --retry 3 --connect-timeout 10 -o ds-mcp.tar.gz "$REPO_TGZ"
-tar xzf ds-mcp.tar.gz
-[ -f dolphinscheduler-mcp-main/pyproject.toml ] || { echo "错误：源码解包异常"; exit 1; }
+LOCAL_SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/dolphinscheduler-mcp"
+if [ -f "$LOCAL_SRC/pyproject.toml" ]; then
+  echo "     使用离线源码 $LOCAL_SRC"
+  SRC_DIR="$LOCAL_SRC"
+else
+  rm -rf dolphinscheduler-mcp-main ds-mcp.tar.gz
+  curl -fL --retry 3 --connect-timeout 10 -o ds-mcp.tar.gz "$REPO_TGZ"
+  tar xzf ds-mcp.tar.gz
+  SRC_DIR="$WORK/dolphinscheduler-mcp-main"
+fi
+[ -f "$SRC_DIR/pyproject.toml" ] || { echo "错误：源码不存在"; exit 1; }
 
 echo "[3/5] 创建 venv 并安装"
 "$PY" -m venv "$VENV"
 "$VENV/bin/pip" install -q -i "$PIP_MIRROR" --upgrade pip
-"$VENV/bin/pip" install -q -i "$PIP_MIRROR" "$WORK/dolphinscheduler-mcp-main"
+"$VENV/bin/pip" install -q -i "$PIP_MIRROR" "$SRC_DIR"
 "$VENV/bin/python" -c "import dolphinscheduler_mcp; print('     import ok')"
 
 echo "[4/5] 校验 DS 连通性"
